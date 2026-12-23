@@ -1,50 +1,98 @@
 # Órbita Store
 
-Protótipo navegável do site da Órbita Store, loja de roupas femininas de Fortaleza. Instagram [@orbitastore26](https://www.instagram.com/orbitastore26) e TikTok Shop @orbitastorece.
+Loja de roupas femininas de Fortaleza. Instagram [@orbitastore26](https://www.instagram.com/orbitastore26) e TikTok Shop @orbitastorece.
 
-O protótipo serve para validar o design e o funcionamento da loja com a dona antes de contratar plataforma, gateway de pagamento ou domínio. Ele roda inteiro no navegador, sem servidor e sem pagamento real.
+Este repositório guarda a loja real em construção e o protótipo validado com a dona.
 
-## Como abrir
+## Estado atual
 
-Abra o arquivo `index.html` no navegador. Não precisa instalar nada. As imagens estão embutidas no próprio arquivo.
+**Fase 1, estrutura, concluída neste código.**
 
-## O que tem no protótipo
+- Projeto Next.js com TypeScript e App Router na raiz.
+- Página inicial mínima no visual atual: fundo marfim, títulos serifados em caixa baixa e marca em preto.
+- Áreas marcadas para vitrine, painel e checkout, sem fingir funcionalidade.
+- Schema do Supabase versionado em `supabase/migrations/`.
+- Seed em `supabase/seed.sql` com o catálogo atual e o histórico de vendidos do TikTok.
+- Protótipo navegável preservado em `prototype/index.html`.
 
-- Vitrine de moda feminina geral, sem nicho, com visual editorial na linha da Maria Filó: fundo marfim quente, títulos serifados em caixa baixa, hero de coleção e cards retos com foto protagonista.
-- Logo oficial da loja, com fonte preta sobre o fundo do site.
-- Navbar com Todas, Novidades, menu Categorias e Mais vendidos. Só as categorias de roupa ficam dentro do menu.
-- Busca, página de produto com cor, tamanho e tabela de medidas, sacola por variação e checkout simulado.
-- Pagamento simulado em Pix, com 5% de desconto aplicado só depois de escolher Pix, e cartão em até 3x sem juros. Boleto foi removido em 23/12/2026.
-- Entrega combinada pelo WhatsApp: em Fortaleza por Uber e para outras cidades por excursão. O valor da entrega não entra no total do site e é confirmado antes do envio. Não há promessa de frete grátis.
-- Painel da dona com login simulado: resumo, produtos, pedidos, promoções, vitrine, clientes somente leitura e configurações básicas. Cadastrar peça reflete na vitrine, cupom criado aplica no checkout e pedido do checkout entra no painel com baixa de estoque.
-- Animações curtas de transição, entrada, hover e mini zoom nas fotos, desligadas ou mínimas para quem prefere menos movimento no aparelho.
+Ainda não vende: vitrine ligada ao banco é a fase 2, painel com login real é a fase 3 e checkout com Pix e cartão é a fase 4. Não há boleto.
 
-## Regras da vitrine
+## Stack
 
-- Novidades: peças cadastradas nos últimos 30 dias, da mais recente para a mais antiga. Peça nova entra na hora e sai sozinha depois de um mês.
-- Mais vendidos: peças com venda, ordenadas pela quantidade vendida.
-- A peça ativa com mais vendas recebe o selo Mais vendida e abre a vitrine em primeiro onde aparece. Se outra peça passar, selo e posição mudam sozinhos.
-- Peça nova nasce com contador de vendidos zerado. As peças atuais carregam o histórico do TikTok, com a Blusa Borboleta em 103 vendidos. Manter esse histórico na loja real ou zerar na estreia ainda é decisão para validar com a dona.
-- Compra confirmada em Pix ou cartão soma no contador pela quantidade. Cancelamento devolve a quantidade.
-- Desconto: a dona preenche preço de venda e preço riscado. A porcentagem é calculada e aparece sobre a foto, com prévia ao vivo no cadastro. Sem preço riscado, sem selo.
-- Estoque por combinação de cor e tamanho, nos tamanhos P, M, G, GG e Único. Combinação zerada aparece esgotada. Alerta de estoque baixo no painel: 3 peças ou menos.
-- Categoria nova pode ser criada no painel e entra nos filtros. Categoria com peças não pode ser excluída.
+- Next.js, React e TypeScript.
+- Supabase: Postgres, autenticação da dona e fotos dos produtos.
+- Mercado Pago na fase de pagamento: Pix e cartão, conta no CNPJ da dona.
+- Vercel na fase de publicação.
 
-## Limites do protótipo
+## Como rodar
 
-- Pagamento é simulado. Nenhum dinheiro se move.
-- Os dados vivem só na sessão do navegador. Recarregar volta ao estado inicial.
-- Nenhuma foto de produto é oficial ainda. A Blusa Borboleta é um mock em alta qualidade e as demais fotos são ilustrativas, aguardando as fotos da dona.
-- Os estoques iniciais são números de exemplo. O estoque real por cor e tamanho ainda não foi levantado.
-- Upload real de foto e leitor de tela real não foram exercitados.
+Requer Node.js 20.9 ou mais novo.
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Abra `http://localhost:3000`.
+
+A página inicial roda sem Supabase configurado. Para ligar o banco, preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local`.
+
+Nunca commite chave real. Este repositório é público. A chave `SUPABASE_SERVICE_ROLE_KEY` é só de servidor e entra nas variáveis de ambiente da hospedagem, nunca no código.
+
+## Banco de dados
+
+Crie um projeto no Supabase e aplique, nesta ordem:
+
+1. `supabase/migrations/20261223000100_initial_schema.sql`
+2. `supabase/seed.sql`
+
+Pelo painel do Supabase, use o SQL Editor. Pela CLI do Supabase, com o projeto linkado:
+
+```bash
+supabase db push
+supabase db execute --file supabase/seed.sql
+```
+
+O schema cria `categories`, `products`, `product_variants`, `coupons`, `orders`, `order_items` e `store_settings`, com índices, constraints e Row Level Security.
+
+Leitura pública fica limitada a categorias ativas, produtos ativos, variantes de produtos ativos e configurações públicas. Escrita e dados privados exigem usuário autenticado. Na operação inicial, a única conta autenticada deve ser a da dona.
+
+O seed mantém o histórico de vendidos, com a Blusa Borboleta em 103. Estoques são de exemplo, iguais aos do protótipo, e precisam ser substituídos pelos reais. Fotos oficiais ainda não entraram, por isso `image_url` fica nulo.
+
+## Regras validadas
+
+- Moda feminina geral, sem nicho.
+- Novidades: peças cadastradas nos últimos 30 dias.
+- Mais vendidos: ordenado pelo contador de vendidos. A peça com mais vendas abre a vitrine com selo.
+- Desconto calculado de preço e preço riscado.
+- Desconto no Pix só depois de escolher Pix.
+- Entrega em Fortaleza por Uber e para outra cidade por excursão, combinando pelo WhatsApp e fora do total do site.
+- Pagamento em Pix e cartão. Sem boleto.
+
+## Comandos
+
+```bash
+npm run dev
+npm run build
+npm run lint
+npm run typecheck
+npm test
+```
+
+## Fases
+
+1. Estrutura: Next.js, schema, seed e página inicial mínima.
+2. Vitrine: home, categorias, busca e página da peça lendo do banco.
+3. Painel: login real da dona e módulos ligados ao banco.
+4. Checkout: sacola, entrega e pagamento em ambiente de teste.
+5. Validação com a dona, com fotos e estoque reais.
+6. Publicação: domínio, pagamento em produção e troca dos links na bio.
 
 ## Documentação
 
-- [Decisões e pendências](docs/decisoes-e-pendencias.md)
-- [Catálogo levantado no TikTok Shop](docs/catalogo-tiktok.md)
-- [Escopo do painel da dona](docs/escopo-painel.md)
-- [Roteiro de validação com a dona](docs/validacao.md)
-
-## Estado em 23/12/2026
-
-A dona recebeu o protótipo e pediu um visual mais parecido com o site da Maria Filó. O redesign foi aplicado e segue em iteração com ela. Pendentes: aprovação final do design, parcelamento sem juros, domínio próprio, fotos oficiais e estoque real.
+- `docs/decisoes-e-pendencias.md`: decisões e pendências.
+- `docs/catalogo-tiktok.md`: catálogo levantado no TikTok Shop.
+- `docs/escopo-painel.md`: escopo do painel da dona.
+- `docs/validacao.md`: roteiro de validação.
+- `prototype/index.html`: protótipo navegável validado. Abra no navegador, sem instalar nada.

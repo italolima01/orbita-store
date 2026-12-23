@@ -6,16 +6,16 @@ Este repositório guarda a loja real em construção e o protótipo validado com
 
 ## Estado atual
 
-**Fase 1, estrutura, concluída neste código.**
+**Fase 2, vitrine, concluída neste código.**
 
-- Projeto Next.js com TypeScript e App Router na raiz.
-- Página inicial mínima no visual atual: fundo marfim, títulos serifados em caixa baixa e marca em preto.
-- Áreas marcadas para vitrine, painel e checkout, sem fingir funcionalidade.
-- Schema do Supabase versionado em `supabase/migrations/`.
-- Seed em `supabase/seed.sql` com o catálogo atual e o histórico de vendidos do TikTok.
+- Home completa no visual validado: faixa de benefícios, navbar com menu de categorias de roupa, hero, blocos por categoria, destaque da mais vendida, grade, como comprar e rodapé.
+- Filtros Todas, Novidades dos últimos 30 dias, categorias de roupa e Mais vendidos, com busca sem acento. A mais vendida abre a vitrine com selo.
+- Página da peça com cor, tamanho, esgotado por combinação, tabela de medidas e sacola local por variação.
+- Camada de dados tipada: lê do Supabase quando as variáveis estão configuradas e, sem elas, usa carga local equivalente ao seed para desenvolvimento e CI. A origem aparece no rodapé.
+- Schema do Supabase versionado em `supabase/migrations/` e seed em `supabase/seed.sql`.
 - Protótipo navegável preservado em `prototype/index.html`.
 
-Ainda não vende: vitrine ligada ao banco é a fase 2, painel com login real é a fase 3 e checkout com Pix e cartão é a fase 4. Não há boleto.
+Ainda não vende: painel com login real é a fase 3 e checkout com Pix e cartão é a fase 4. Não há boleto. Fotos oficiais e estoque real ainda serão cadastrados.
 
 ## Stack
 
@@ -36,7 +36,7 @@ npm run dev
 
 Abra `http://localhost:3000`.
 
-A página inicial roda sem Supabase configurado. Para ligar o banco, preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local`.
+A vitrine roda sem Supabase configurado, com a carga local de exemplo indicada no rodapé. Para ligar o banco, crie o projeto no Supabase, aplique migration e seed, e preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local`.
 
 Nunca commite chave real. Este repositório é público. A chave `SUPABASE_SERVICE_ROLE_KEY` é só de servidor e entra nas variáveis de ambiente da hospedagem, nunca no código.
 
@@ -83,7 +83,7 @@ npm test
 ## Fases
 
 1. Estrutura: Next.js, schema, seed e página inicial mínima.
-2. Vitrine: home, categorias, busca e página da peça lendo do banco.
+2. Vitrine: home, categorias, busca, página da peça e sacola local. Concluída neste código, aguardando o projeto Supabase para ler do banco.
 3. Painel: login real da dona e módulos ligados ao banco.
 4. Checkout: sacola, entrega e pagamento em ambiente de teste.
 5. Validação com a dona, com fotos e estoque reais.
@@ -91,6 +91,7 @@ npm test
 
 ## Documentação
 
+- `docs/fase-2-vitrine.md`: o que a vitrine faz, limites e passo manual do Supabase.
 - `docs/decisoes-e-pendencias.md`: decisões e pendências.
 - `docs/catalogo-tiktok.md`: catálogo levantado no TikTok Shop.
 - `docs/escopo-painel.md`: escopo do painel da dona.
